@@ -52,6 +52,7 @@ pom; `children(dictionary, code, childDictionary)` for children in another dicti
 4. Micrometer metrics: **dropped in v1**, to be planned for the next release (they were a `MeterBinder` on the
    Caffeine stats of the local/near cache: `dictman.cache.gets{result}`, `loads`, `evictions`).
 5. D2: **PostgreSQL only** in v1, confirmed.
+6. **Spring Boot 4.2.x** (Dependabot PR #2): dictman moves ahead of authz-library, which is still on 4.1.x.
 
 No decision is pending.
 

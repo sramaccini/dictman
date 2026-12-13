@@ -8,7 +8,7 @@ Le voci marcate **[ipotesi]** sono mie proposte, non scelte già presenti nei du
 | Area | Scelta | Da dove viene |
 |---|---|---|
 | Linguaggio | Java 25 (Temurin 25), `java.version` 25 | entrambi; ADR-02 di open-devtrack |
-| Framework | Spring Boot 4.1.2 come parent (`spring-boot-starter-parent`); chi usa la libreria deve stare sulla linea 4.1.x | entrambi |
+| Framework | Spring Boot 4.2.0 come parent (`spring-boot-starter-parent`), deciso il 13 dicembre 2026; chi usa la libreria deve stare sulla linea 4.2.x | entrambi usano 4.1.x |
 | Build | Maven multi-modulo: parent/aggregatore `pom` + moduli libreria + `examples/` non pubblicato; `maven-source-plugin` per pubblicare i sorgenti | authz-library |
 | Coordinate | `com.logicwarez.dictman`, versione iniziale `0.1.0-SNAPSHOT` **[ipotesi]** | stesso namespace `com.logicwarez.*` dei due progetti |
 | Integrazione Spring | Una `@AutoConfiguration` per modulo, registrata in `META-INF/spring/...AutoConfiguration.imports`; bean con `@ConditionalOnMissingBean`, moduli attivabili con `@ConditionalOnProperty`; proprietà come `record` con `@ConfigurationProperties("dictman.…")` e `@DefaultValue` | authz-library |

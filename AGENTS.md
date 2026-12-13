@@ -14,8 +14,8 @@ Decisions: ADRs in [docs/](docs/).
 
 ## 2. Library rules
 
-- Stack aligned with authz-library: Java 25, Spring Boot 4.1.x parent, `JdbcClient` (no JPA), private Flyway
-  instance with its own history table, `@ConfigurationProperties` records with `@DefaultValue`, one auto-configuration
+- Stack aligned with authz-library, except the Spring Boot line: Java 25, Spring Boot 4.2.x parent (authz-library is
+  on 4.1.x), `JdbcClient` (no JPA), private Flyway instance with its own history table, `@ConfigurationProperties` records with `@DefaultValue`, one auto-configuration
   per module, beans replaceable with `@ConditionalOnMissingBean`.
 - `dictman-core` depends on no web, database or Redis library: those belong to their modules.
 - Integrity rules (parents, cycles, references, tenants) live in `DefaultDictionaryAdmin`, not in the stores, so

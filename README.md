@@ -27,7 +27,7 @@ Design and decisions: [docs/adr-01-dictionary-api-and-cache.md](docs/adr-01-dict
 | `dictman-spring-boot-starter` | core + jdbc + PostgreSQL driver |
 | `examples/dictman-demo-app` | Example application (not published) |
 
-Requirements: Java 25, Spring Boot 4.1.x, PostgreSQL (tested on 17), Redis 7 for the Redis provider.
+Requirements: Java 25, Spring Boot 4.2.x, PostgreSQL (tested on 17), Redis 7 for the Redis provider.
 
 ## Usage
 
