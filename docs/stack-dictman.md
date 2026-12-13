@@ -19,7 +19,7 @@ Le voci marcate **[ipotesi]** sono mie proposte, non scelte già presenti nei du
 | Test | JUnit 5 (`spring-boot-starter-test`), Testcontainers (`spring-boot-testcontainers`, `testcontainers-postgresql`, `testcontainers-junit-jupiter`) per PostgreSQL e Redis | entrambi |
 | CI | GitHub Actions, `mvn -B verify` su push e pull request | entrambi |
 | Sicurezza dipendenze | Dependabot settimanale raggruppato (maven + github-actions), CodeQL, SBOM CycloneDX + OSV-Scanner | solo open-devtrack; proposto di adottarlo **[ipotesi]** |
-| Release | Tag `vX.Y.Z` uguale alla versione del pom → `mvn deploy` su GitHub Packages, profilo `central` (javadoc, GPG, `central-publishing-maven-plugin`) attivo se ci sono i secret, GitHub Release con le note prese dal CHANGELOG | authz-library |
+| Release | Tag `vX.Y.Z` uguale alla versione del pom → `mvn deploy` su GitHub Packages (solo quello, niente Maven Central), GitHub Release con le note prese dal CHANGELOG | authz-library |
 | Changelog e versioni | Keep a Changelog 1.1.0 + SemVer, sezione `[Unreleased]` scritta a mano | entrambi |
 | Commit | Conventional Commits in inglese con scope; nessun trailer (`Co-Authored-By`, ecc.) | AGENTS.md di open-devtrack |
 | Lingua | Codice, commenti, test, documentazione e log in inglese | entrambi (authz tradotto in inglese in Unreleased) |
@@ -57,7 +57,7 @@ Deciso in [ADR-01](adr-01-dictionary-api-and-cache.md): SPI propria `DictionaryC
 | Branch principale | `master` | `main` |
 | Azioni GitHub | `checkout@v4`, `setup-java@v4`, `ubuntu-latest` | `@v5`, `ubuntu-24.04`, `concurrency`, permessi espliciti, cache Maven condivisa |
 | Qualità/sicurezza | Solo build e test | + CodeQL, OSV-Scanner su SBOM CycloneDX, Dependabot |
-| Pubblicazione | GitHub Packages + Maven Central (opzionale) | Immagine Docker, deploy |
+| Pubblicazione | GitHub Packages | Immagine Docker, deploy |
 | File di progetto | README, CHANGELOG, HANDOFF | + AGENTS.md, CONTRIBUTING, CLA, SECURITY, NOTICE, TRADEMARKS, template di issue e PR, `.editorconfig` |
 | Osservabilità | – | Actuator + Micrometer Prometheus |
 
@@ -65,10 +65,6 @@ Per dictman, che è una libreria, conviene la struttura di authz-library con l'i
 
 ## 5. Domande aperte
 
-1. groupId `com.logicwarez.dictman` e nome del repository GitHub: vanno bene? (lo scheletro usa queste coordinate
-   e il nome `dictman`)
-2. Pubblicazione anche su Maven Central da subito, o solo GitHub Packages?
-3. Metriche Micrometer sulla cache (hit/miss), opzionali se c'è Actuator? (ADR-01 le prevede; si possono togliere)
-
-Risolte in ADR-01: API REST nella v1 (sì), multi-tenant (globali con sovrascritture per tenant), descrizioni
-multilingua (sì).
+Nessuna. Risolte il 13 dicembre 2026: coordinate `com.logicwarez.dictman` e repository `sramaccini/dictman`; solo
+GitHub Packages; nessuna metrica Micrometer nella v1 (release successiva). Risolte in ADR-01: API REST nella v1,
+multi-tenant (globali con sovrascritture per tenant), descrizioni multilingua.

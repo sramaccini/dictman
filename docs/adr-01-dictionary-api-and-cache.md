@@ -25,7 +25,7 @@ nei sorgenti:
 | Distribuito | Redis (`spring-boot-starter-data-redis`, sessioni) | Redis come provider distribuito predefinito |
 | API REST | Spring MVC, Problem Details, `swagger-annotations-jakarta`, springdoc solo nei test | idem |
 | Test | `spring-boot-testcontainers`, PostgreSQL e Redis reali | idem |
-| Licenza e rilascio | MPL-2.0, GitHub Packages (+ Maven Central con profilo `central`) | idem |
+| Licenza e rilascio | MPL-2.0, solo GitHub Packages (Maven Central rinviato) | idem |
 | Convenzioni | ADR in `docs/`, tutto in inglese, Conventional Commits | idem (questa bozza è in italiano per la discussione) |
 
 ## Decisione
@@ -263,10 +263,10 @@ l'invalidazione: ogni cache tiene un «pavimento» di revisione per chiave e uno
 Jackson) e `floor`; stringa `dictman:floor:{d|m}:{code}` con il pavimento globale. Gli script Lua accettano uno
 snapshot solo se non è sotto i pavimenti né più vecchio della copia presente: un nodo lento non può rimettere in cache
 una versione vecchia dopo un'invalidazione. Davanti a Redis c'è una near cache Caffeine, svuotata dai messaggi pub/sub. Se Redis non risponde,
-le letture cadono sul database (con log e metrica), non falliscono. `evictAllTenants` cancella le chiavi con `SCAN`
+le letture cadono sul database (con log), non falliscono. `evictAllTenants` cancella le chiavi con `SCAN`
 sul prefisso `dictman:{kind}:{code}:` (mai `KEYS`); il numero di tenant per dizionario è piccolo rispetto al resto.
 
-**Metriche**: Micrometer, `dictman.cache.gets{result=hit|miss}`, `dictman.cache.loads`, `dictman.cache.evictions`;
+**Metriche**: non nella v1 (decisione del 13 dicembre 2026); da pianificare per la release successiva insieme a un
 health indicator per il provider distribuito.
 
 ### 5. Auto-configurazione e proprietà
@@ -341,13 +341,17 @@ dictman:
 
 - **D1. Codifica/decodifica e transcodifica**: la v1 copre sia le tabelle di lookup codice ↔ descrizione sia la
   transcodifica tra sistemi con le mappature (`mapping`, `mapping_entry`) descritte nel modello dati.
-- **D2. Store**: solo PostgreSQL (I2). Non è stata chiesta un'alternativa; lo store resta dietro l'SPI interna
-  `DictionaryStore`, ma non è un punto di estensione pubblico nella v1.
+- **D2. Store**: solo PostgreSQL (I2), confermato. Lo store resta dietro l'SPI interna `DictionaryStore`, ma non è
+  un punto di estensione pubblico nella v1.
 - **D3. Provider distribuito**: Redis (con near cache Caffeine). Nessun modulo Hazelcast nella v1.
 - **D4. Multi-tenant**: dizionari globali con sovrascritture per tenant a livello di voce e di corrispondenza
   (`dictman.tenant.mode: overlay`), tenant corrente dall'SPI `TenantResolver`.
 - **D5. Modello**: descrizioni multilingua, validità temporale e gerarchie di voci, tutte nella v1.
 - **D6. API REST**: nella v1, modulo `dictman-web`, spento per default.
+- **Rilascio**: solo GitHub Packages; nessuna pubblicazione su Maven Central nella v1.
+- **authz-library**: nessun modulo di integrazione nella v1; il README mostra i bean `TenantResolver` e
+  `AuditorResolver` costruiti sul `SessionContext`.
+- **Metriche Micrometer**: tolte dalla v1, da ripianificare per la release successiva.
 
 ## Alternative considerate
 

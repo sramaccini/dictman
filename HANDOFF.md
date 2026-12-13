@@ -8,10 +8,9 @@ release.
 
 ## Status
 
-**2026-12-13 — 0.1.0-SNAPSHOT, first complete implementation, not yet under version control.**
+**2026-12-13 — 0.1.0-SNAPSHOT, first complete implementation, local git repository on `main` (not pushed).**
 
-- ADR-01 **accepted** with the user's choices: lookup **and** code translation (D1), PostgreSQL only (D2, default,
-  not explicitly asked), Redis as the distributed provider, no Hazelcast (D3), global dictionaries with per-tenant
+- ADR-01 **accepted** with the user's choices: lookup **and** code translation (D1), PostgreSQL only (D2, confirmed), Redis as the distributed provider, no Hazelcast (D3), global dictionaries with per-tenant
   overrides (D4), localized labels + validity + hierarchies (D5), REST API in v1 (D6).
 - Modules: `dictman-core`, `dictman-jdbc`, `dictman-cache-redis`, `dictman-web`, `dictman-spring-boot-starter`,
   `examples/dictman-demo-app`. About 6,400 lines of Java.
@@ -19,7 +18,7 @@ release.
   via Testcontainers). Without Docker the PostgreSQL/Redis tests are skipped, not failed.
 - Local toolchain note: the Maven on this machine runs on JDK 21 by default; build with
   `JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot`. Docker Desktop must be started by hand.
-- The folder is **not a git repository** yet: no commit, no GitHub repository, CI never run on GitHub.
+- Git repository initialized on `main`; no remote yet, no GitHub repository, CI never run on GitHub.
 
 ## Design in short
 
@@ -43,25 +42,26 @@ Changes from the first ADR draft, already reflected in the ADR: localized labels
 `VersionConflictException` (not `ConcurrentModificationException`, clashes with `java.util`); the starter is only a
 pom; `children(dictionary, code, childDictionary)` for children in another dictionary.
 
-## Open decisions (need the user)
+## Decisions taken (2026-12-13)
 
-1. **Coordinates and repository**: `com.logicwarez.dictman`, repository `sramaccini/dictman` are used in the poms,
-   workflows and README. Confirm or change before `git init` and the first push.
-2. **Maven Central** from the first release, or GitHub Packages only? (The `central` profile and the release workflow
-   are ready either way.)
-3. **authz-library integration**: today the application writes its own `TenantResolver` (e.g. tenant from
-   `SessionContext`) and `AuditorResolver`. Options: document a 5-line bean in the README (no dependency), or an
-   optional `dictman-authz` module depending on `authz-session` (needs GitHub Packages access in CI).
-4. **Micrometer metrics**: implemented for the local/near cache (`dictman.cache.*`). Keep, or drop to reduce scope?
-5. **D2** was not asked explicitly: confirm "PostgreSQL only" for v1.
+1. Coordinates `com.logicwarez.dictman`, repository `sramaccini/dictman`: confirmed.
+2. Publication on **GitHub Packages only**: the `central` profile and the Central step of the release workflow were
+   removed.
+3. authz-library: **no module in v1**; the README shows the `TenantResolver`/`AuditorResolver` beans built on
+   `SessionContext`.
+4. Micrometer metrics: **dropped in v1**, to be planned for the next release (they were a `MeterBinder` on the
+   Caffeine stats of the local/near cache: `dictman.cache.gets{result}`, `loads`, `evictions`).
+5. D2: **PostgreSQL only** in v1, confirmed.
+
+No decision is pending.
 
 ## Next steps without decisions
 
-- `git init`, first commit (Conventional Commits, no trailers, per AGENTS.md) once item 1 is confirmed.
+- Create the GitHub repository `sramaccini/dictman` and push (needs the user).
 - Swagger annotations on the controllers (`@Operation` with stable `operationId`s: today springdoc generates
   `list_1`, `create_1`, …), then regenerate the OpenAPI file.
 - Translate `docs/stack-dictman.md` and ADR-01 to English; add `docs/README.md` as an index.
-- Tests not written yet: `DictmanCacheMetrics`, `PostgresInvalidationBus` reconnection after a dropped connection,
+- Tests not written yet: `PostgresInvalidationBus` reconnection after a dropped connection,
   `i18n.use-request-locale`.
 - Concurrency: two admins adding children while a third deletes the parent can still pass the integrity checks (the
   checks read, then write, without locking the parent row). Acceptable with rare writes; if needed, lock the

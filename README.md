@@ -98,6 +98,31 @@ Beans the application can provide: `TenantResolver` (current tenant, e.g. from t
 (current user for the audit), `DictmanAccessPolicy` (REST permissions), `DictionaryCache`, `InvalidationBus`.
 Without Spring Security and without a `DictmanAccessPolicy`, the REST API is read-only.
 
+### With authz-library
+
+dictman does not depend on authz-library. With `authz-session` the principal is the `SessionContext`, so the
+tenant and the auditor come from it:
+
+```java
+@Bean
+TenantResolver dictmanTenantResolver() {
+    return () -> currentSession().map(SessionContext::tenantId);
+}
+
+@Bean
+AuditorResolver dictmanAuditorResolver() {
+    return () -> currentSession().map(SessionContext::username);
+}
+
+static Optional<SessionContext> currentSession() {
+    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+    return auth != null && auth.getPrincipal() instanceof SessionContext s ? Optional.of(s) : Optional.empty();
+}
+```
+
+The permissions of `authz-session` are Spring Security authorities, so the default `DictmanAccessPolicy` works with
+`dictman.web.read-permission` and `dictman.web.write-permission` set to permission names.
+
 ## Build
 
 ```
