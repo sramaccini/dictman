@@ -15,7 +15,7 @@ nei sorgenti:
 | Tema | authz-library / open-devtrack | dictman |
 |---|---|---|
 | Linguaggio | Java 25 | Java 25 |
-| Framework | `spring-boot-starter-parent` 4.1.2 | idem |
+| Framework | `spring-boot-starter-parent` 4.1.2 | 4.2.0 (deciso il 13 dicembre 2026) |
 | Build | Maven multi-modulo, parent aggregatore | idem (`dictman-parent`) |
 | Coordinate | `com.logicwarez.authz` | `com.logicwarez.dictman` |
 | Persistenza | PostgreSQL, `JdbcClient` (niente JPA nella libreria) | idem |

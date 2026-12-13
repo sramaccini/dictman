@@ -6,8 +6,8 @@
     "version" : "v1"
   },
   "servers" : [ {
-    "url" : "http://localhost:8080",
-    "description" : "Application with dictman-web"
+    "description" : "Application with dictman-web",
+    "url" : "http://localhost:8080"
   } ],
   "paths" : {
     "/api/v1/dictionaries" : {
