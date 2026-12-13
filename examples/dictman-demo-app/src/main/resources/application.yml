@@ -1,0 +1,19 @@
+# Local infrastructure from docker-compose.yml (NOT for production)
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/dictman_db
+    username: dictman_user
+    password: dictman_password_dev
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+dictman:
+  tenant:
+    mode: overlay
+  cache:
+    type: redis            # local without Redis
+  web:
+    enabled: true
+    tenant-header: X-Tenant
