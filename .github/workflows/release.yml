@@ -1,6 +1,5 @@
 # Release: on push of a vX.Y.Z tag equal to the pom version, build and test, publication of the libraries to GitHub
-# Packages, to Maven Central if the Central Portal secrets are configured, and a GitHub Release with the CHANGELOG
-# notes. The example application is not published.
+# Packages and a GitHub Release with the CHANGELOG notes. The example application is not published.
 name: Release
 
 on:
@@ -14,8 +13,6 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-24.04
-    env:
-      CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -41,25 +38,6 @@ jobs:
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      # Maven Central: only if the Central Portal secrets are there (namespace com.logicwarez verified on the portal)
-      - uses: actions/setup-java@v5
-        if: env.CENTRAL_USERNAME != ''
-        with:
-          distribution: temurin
-          java-version: '25'
-          cache: maven
-          server-id: central
-          server-username: CENTRAL_USERNAME
-          server-password: CENTRAL_PASSWORD
-
-      - name: Publish to Maven Central
-        if: env.CENTRAL_USERNAME != ''
-        run: mvn -B -Pcentral -DskipTests deploy
-        env:
-          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
-          MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_KEY }}
-          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
 
       - name: GitHub Release
         run: |
