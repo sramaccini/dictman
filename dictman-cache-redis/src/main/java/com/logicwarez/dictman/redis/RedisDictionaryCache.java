@@ -15,7 +15,6 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 
 import com.logicwarez.dictman.Snapshot;
-import com.logicwarez.dictman.cache.HasNearCache;
 import com.logicwarez.dictman.cache.LocalDictionaryCache;
 import com.logicwarez.dictman.spi.CacheKey;
 import com.logicwarez.dictman.spi.DictionaryCache;
@@ -30,7 +29,7 @@ import com.logicwarez.dictman.spi.DictionaryCache;
  *
  * <p>If Redis does not answer, reads fall back to the database and the near cache: slower, never failing.
  */
-public class RedisDictionaryCache implements DictionaryCache, HasNearCache {
+public class RedisDictionaryCache implements DictionaryCache {
 
     private static final Log log = LogFactory.getLog(RedisDictionaryCache.class);
     private static final String GLOBAL = "~";
@@ -85,11 +84,6 @@ public class RedisDictionaryCache implements DictionaryCache, HasNearCache {
         this.prefix = prefix;
         this.ttlMillis = ttl == null || ttl.isZero() || ttl.isNegative() ? Duration.ofHours(1).toMillis()
                 : ttl.toMillis();
-    }
-
-    @Override
-    public LocalDictionaryCache nearCache() {
-        return near;
     }
 
     String dataKey(CacheKey key) {

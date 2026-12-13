@@ -7,7 +7,6 @@ import java.util.function.Function;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import com.github.benmanes.caffeine.cache.stats.CacheStats;
 import com.logicwarez.dictman.Snapshot;
 import com.logicwarez.dictman.spi.CacheKey;
 import com.logicwarez.dictman.spi.DictionaryCache;
@@ -22,7 +21,7 @@ public class LocalDictionaryCache implements DictionaryCache {
     private final RevisionFloors floors = new RevisionFloors();
 
     public LocalDictionaryCache(long maximumSize, Duration ttl) {
-        Caffeine<Object, Object> builder = Caffeine.newBuilder().maximumSize(maximumSize).recordStats();
+        Caffeine<Object, Object> builder = Caffeine.newBuilder().maximumSize(maximumSize);
         if (ttl != null && !ttl.isZero() && !ttl.isNegative()) {
             builder.expireAfterWrite(ttl);
         }
@@ -81,11 +80,6 @@ public class LocalDictionaryCache implements DictionaryCache {
         Map<CacheKey, Long> result = new LinkedHashMap<>();
         cache.asMap().forEach((k, s) -> result.put(k, s.revision()));
         return result;
-    }
-
-    /** Caffeine statistics, for the metrics. */
-    public CacheStats stats() {
-        return cache.stats();
     }
 
     public long size() {

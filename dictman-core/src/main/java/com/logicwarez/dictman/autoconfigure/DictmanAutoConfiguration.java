@@ -6,13 +6,11 @@ import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.PlatformTransactionManager;
 
 import com.logicwarez.dictman.Dictionaries;
@@ -31,7 +29,6 @@ import com.logicwarez.dictman.support.DefaultDictionaryAdmin;
 import com.logicwarez.dictman.support.SnapshotLoader;
 import com.logicwarez.dictman.support.TransactionRunner;
 
-import io.micrometer.core.instrument.binder.MeterBinder;
 
 /**
  * Assembles dictman around the {@link DictionaryStore} provided by dictman-jdbc (or by the application): cache,
@@ -126,17 +123,5 @@ public class DictmanAutoConfiguration {
         boolean noCache = properties.cache().type() == DictmanProperties.CacheType.NONE;
         return new RevisionCheckScheduler(invalidator, noCache ? java.time.Duration.ZERO
                 : properties.cache().revisionCheck());
-    }
-
-    /** Cache metrics, picked up by Spring Boot Actuator when it is present. */
-    @Configuration(proxyBeanMethods = false)
-    @ConditionalOnClass(MeterBinder.class)
-    static class Metrics {
-
-        @Bean
-        @ConditionalOnMissingBean
-        DictmanCacheMetrics dictmanCacheMetrics(DictionaryCache cache) {
-            return new DictmanCacheMetrics(cache);
-        }
     }
 }
