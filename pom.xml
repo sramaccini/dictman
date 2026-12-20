@@ -58,7 +58,7 @@
         <java.version>25</java.version>
         <swagger-annotations.version>2.2.56</swagger-annotations.version>
         <!-- Tests only: generates the OpenAPI definition of the REST API -->
-        <springdoc.version>3.2.1</springdoc.version>
+        <springdoc.version>3.3.0</springdoc.version>
     </properties>
 
     <modules>
